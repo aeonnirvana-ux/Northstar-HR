@@ -476,7 +476,14 @@ def forgot_password(payload: ForgotPasswordPayload, request: Request) -> dict[st
                 (token_hash, int(user_row["user_id"]), expires_mysql),
             )
         reset_url = f"{settings.app_base_url.rstrip('/')}/reset-password?token={raw_token}"
-        subj, html = build_password_reset_email(user_row["display_name"], raw_token, reset_url)
+        company = get_company_settings()
+        subj, html = build_password_reset_email(
+            user_row["display_name"],
+            raw_token,
+            reset_url,
+            company_name=company["companyName"],
+            accent_color=company["brandAccentColor"],
+        )
         enqueue_job("SEND_EMAIL", {"to_email": user_row["email"], "subject": subj, "html_body": html})
         process_pending_jobs(limit=5)
         if not settings.is_production:
@@ -758,11 +765,14 @@ def create_user_account(
         new_uid = int(cursor.lastrowid)
 
     settings = get_settings()
+    company = get_company_settings()
     subj, html = build_welcome_email(
         payload.displayName.strip(),
         email,
         temp_pw,
         f"{settings.app_base_url.rstrip('/')}/login",
+        company_name=company["companyName"],
+        accent_color=company["brandAccentColor"],
     )
     enqueue_job("SEND_EMAIL", {"to_email": email, "subject": subj, "html_body": html})
     process_pending_jobs(limit=5)
@@ -1048,8 +1058,16 @@ def commit_bulk_import(
             imported_codes.append(row["employeeCode"])
 
     login_url = f"{settings.app_base_url.rstrip('/')}/login"
+    company = get_company_settings()
     for holder, em, temp_pw in welcome_jobs:
-        subj, html = build_welcome_email(holder, em, temp_pw, login_url)
+        subj, html = build_welcome_email(
+            holder,
+            em,
+            temp_pw,
+            login_url,
+            company_name=company["companyName"],
+            accent_color=company["brandAccentColor"],
+        )
         enqueue_job("SEND_EMAIL", {"to_email": em, "subject": subj, "html_body": html})
 
     result = {

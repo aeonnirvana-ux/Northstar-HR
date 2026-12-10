@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     backend_port: int = Field(default=8000, alias="BACKEND_PORT")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     max_request_body_bytes: int = Field(default=26_214_400, alias="MAX_REQUEST_BODY_BYTES")  # 25 MB
+    enable_background_worker: bool = Field(default=True, alias="ENABLE_BACKGROUND_WORKER")
+    background_worker_interval_seconds: int = Field(
+        default=30, alias="BACKGROUND_WORKER_INTERVAL_SECONDS"
+    )
 
     # Feature / Security Guards
     enable_demo_login: bool | None = Field(default=None, alias="ENABLE_DEMO_LOGIN")

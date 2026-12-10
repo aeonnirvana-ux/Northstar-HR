@@ -29,6 +29,8 @@ services:
         condition: service_healthy
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
+      ENABLE_BACKGROUND_WORKER: ${ENABLE_BACKGROUND_WORKER:-true}
+      BACKGROUND_WORKER_INTERVAL_SECONDS: ${BACKGROUND_WORKER_INTERVAL_SECONDS:-30}
       NODE_ENV: production
       APP_BASE_URL: ${APP_BASE_URL:-https://northstarhr.com}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://northstarhr.com,https://www.northstarhr.com}

@@ -4,6 +4,7 @@ Northstar HR — US Enterprise HRIS & Payroll Python FastAPI Backend Entrypoint 
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
 import os
 import pathlib
 import time
@@ -20,6 +21,7 @@ from backend.config import get_settings
 from backend.db import check_db_health
 from backend.logging_config import logger, request_id_ctx
 from backend.routers import assets_perf_exit, attendance_leave, auth_governance, employees_org, payroll
+from backend.worker import run_worker_loop
 
 settings = get_settings()
 
@@ -39,14 +41,27 @@ async def lifespan(_app: FastAPI):
     current = get_settings()
     current.validate_production_readiness()
     logger.info(
-        "Northstar HR API starting | env=%s | storage=%s | email=%s | docs=%s",
+        "Northstar HR API starting | env=%s | storage=%s | email=%s | docs=%s | worker=%s",
         current.environment,
         current.storage_provider,
         current.email_provider,
         current.api_docs_enabled,
+        current.enable_background_worker,
     )
-    yield
-    logger.info("Northstar HR API shutting down")
+    stop_event = asyncio.Event()
+    worker_task: asyncio.Task | None = None
+    if current.enable_background_worker:
+        worker_task = asyncio.create_task(run_worker_loop(stop_event))
+    try:
+        yield
+    finally:
+        if worker_task is not None:
+            stop_event.set()
+            try:
+                await asyncio.wait_for(worker_task, timeout=5.0)
+            except (asyncio.TimeoutError, asyncio.CancelledError):
+                worker_task.cancel()
+        logger.info("Northstar HR API shutting down")
 
 
 app = FastAPI(

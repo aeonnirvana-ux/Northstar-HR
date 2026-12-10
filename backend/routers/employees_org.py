@@ -154,8 +154,13 @@ class LeadershipReassignPayload(BaseModel):
 
 
 class VaultUnlockPayload(BaseModel):
-    password: str = Field(..., min_length=1, max_length=32)
-    accessedBy: str = Field(default="Marcus Vance (HR Director)", max_length=120)
+    password: str = Field(..., min_length=1, max_length=64)
+    accessedBy: str = Field(default="HR Admin", max_length=120)
+
+
+class VaultPassphraseUpdatePayload(BaseModel):
+    currentPassword: str = Field(..., min_length=4, max_length=64)
+    newPassphrase: str = Field(..., min_length=8, max_length=64)
 
 
 class VaultUploadPayload(BaseModel):
@@ -1551,6 +1556,53 @@ def lock_vault_folder(
             (folder_pk,),
         )
     return {"locked": True}
+
+
+@router.post("/vault/folders/{folder_pk}/passphrase")
+def update_vault_folder_passphrase(
+    folder_pk: int,
+    payload: VaultPassphraseUpdatePayload,
+    request: Request,
+    user: dict[str, Any] = Depends(require_roles("SUPER_ADMIN", "HR_MANAGER", "EMPLOYEE")),
+) -> dict[str, Any]:
+    """Replaces the default DOB unlock key with a strong custom vault passphrase."""
+    if folder_pk <= 0:
+        raise HTTPException(status_code=400, detail="Invalid folder ID")
+    folder = fetch_one(
+        """
+        SELECT vf.id, vf.folder_id AS folderId, vf.employee_id AS employeeId,
+               vf.encryption_hash AS encryptionHash,
+               e.employee_code AS employeeCode, CONCAT(e.first_name, ' ', e.last_name) AS employeeName
+        FROM document_vault_folders vf
+        INNER JOIN employees e ON e.id = vf.employee_id
+        WHERE vf.id = %s
+        """,
+        (folder_pk,),
+    )
+    if not folder:
+        raise HTTPException(status_code=404, detail="Vault folder not found")
+    if not is_hr_or_admin(user) and int(folder["employeeId"]) != user["employeeId"]:
+        raise HTTPException(status_code=403, detail="You can only update the passphrase for your own vault folder.")
+    if not verify_vault_password(payload.currentPassword, folder["encryptionHash"]):
+        raise HTTPException(status_code=401, detail="Current vault password is incorrect.")
+
+    new_hash = hash_vault_password(payload.newPassphrase.strip())
+    with get_db_cursor(dictionary=False) as (_, cursor):
+        cursor.execute(
+            "UPDATE document_vault_folders SET encryption_hash = %s, is_locked = 1, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
+            (new_hash, folder_pk),
+        )
+    revoke_vault_session(request, folder_id=folder_pk)
+
+    write_audit_log(
+        request=request,
+        user=user,
+        module="DOCUMENT_VAULT",
+        action_type="UPDATE_VAULT_PASSPHRASE",
+        target_entity=f"{folder['folderId']} ({folder['employeeName']})",
+        change_summary=f"Rotated encrypted vault folder passphrase for {folder['employeeName']} ({folder['employeeCode']}).",
+    )
+    return {"updated": True, "folderId": folder["folderId"]}
 
 
 @router.post("/vault/folders/{folder_pk}/documents", status_code=201)

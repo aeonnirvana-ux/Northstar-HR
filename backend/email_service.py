@@ -98,28 +98,45 @@ def send_email(
     return {"provider": "CONSOLE", "to": to_email, "subject": subject, "delivered": True}
 
 
-def build_welcome_email(display_name: str, email: str, temp_password: str, login_url: str) -> tuple[str, str]:
-    subject = "Welcome to Northstar HR — Your Account is Ready"
+def build_welcome_email(
+    display_name: str,
+    email: str,
+    temp_password: str,
+    login_url: str,
+    company_name: str = "Northstar HR",
+    accent_color: str = "#0071e3",
+) -> tuple[str, str]:
+    brand = (company_name or "Northstar HR").strip()
+    color = accent_color if accent_color and accent_color.startswith("#") else "#0071e3"
+    subject = f"Welcome to {brand} — Your Account is Ready"
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #0f172a;">
       <h2 style="margin-bottom: 8px;">Welcome aboard, {display_name}!</h2>
-      <p>Your Northstar HR employee portal account has been provisioned.</p>
+      <p>Your {brand} employee portal account has been provisioned.</p>
       <p><strong>Email:</strong> {email}<br/><strong>Temporary Password:</strong> <code>{temp_password}</code></p>
       <p>You will be prompted to set a new personal password on your first sign-in.</p>
-      <p><a href="{login_url}" style="display:inline-block;padding:10px 18px;background:#0071e3;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Sign In to Northstar HR</a></p>
+      <p><a href="{login_url}" style="display:inline-block;padding:10px 18px;background:{color};color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Sign In to {brand}</a></p>
     </div>
     """
     return subject, html
 
 
-def build_password_reset_email(display_name: str, reset_token: str, reset_url: str) -> tuple[str, str]:
-    subject = "Northstar HR — Password Reset Request"
+def build_password_reset_email(
+    display_name: str,
+    reset_token: str,
+    reset_url: str,
+    company_name: str = "Northstar HR",
+    accent_color: str = "#0071e3",
+) -> tuple[str, str]:
+    brand = (company_name or "Northstar HR").strip()
+    color = accent_color if accent_color and accent_color.startswith("#") else "#0071e3"
+    subject = f"{brand} — Password Reset Request"
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #0f172a;">
       <h2>Reset Your Password</h2>
       <p>Hi {display_name}, use the reset code below within 30 minutes to choose a new password:</p>
       <p style="font-family: monospace; font-size: 16px; background: #f1f5f9; padding: 12px; border-radius: 8px;">{reset_token}</p>
-      <p><a href="{reset_url}" style="color:#0071e3;">Open Password Reset</a></p>
+      <p><a href="{reset_url}" style="color:{color};">Open Password Reset</a></p>
       <p style="font-size:12px;color:#64748b;">If you did not request this, you can safely ignore this email.</p>
     </div>
     """

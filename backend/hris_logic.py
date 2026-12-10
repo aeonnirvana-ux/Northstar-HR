@@ -225,6 +225,32 @@ def decrypt_sensitive_field(payload: str) -> str:
         return ""
 
 
+BINARY_ENVELOPE_MAGIC = b"NSTENC1\x00"
+
+
+def encrypt_binary_blob(data: bytes) -> bytes:
+    """Encrypts raw file bytes with AES-256-GCM using a self-identifying envelope."""
+    key = _resolve_encryption_key()
+    iv = secrets.token_bytes(12)
+    ct_and_tag = AESGCM(key).encrypt(iv, data, None)
+    return BINARY_ENVELOPE_MAGIC + iv + ct_and_tag
+
+
+def decrypt_binary_blob(payload: bytes) -> bytes:
+    """Decrypts AES-256-GCM binary envelopes; passes legacy plaintext blobs through."""
+    if not payload:
+        return b""
+    if not payload.startswith(BINARY_ENVELOPE_MAGIC):
+        return payload
+    body = payload[len(BINARY_ENVELOPE_MAGIC) :]
+    if len(body) < 12 + 16:
+        raise ValueError("Corrupted encrypted document blob")
+    iv = body[:12]
+    ct_and_tag = body[12:]
+    key = _resolve_encryption_key()
+    return AESGCM(key).decrypt(iv, ct_and_tag, None)
+
+
 def format_dob_to_vault_password(dob: str) -> str:
     """Formats YYYY-MM-DD DOB to MMDDYYYY vault unlock passcode (US format)."""
     match = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", (dob or "").strip())

@@ -19,6 +19,7 @@ import httpx
 
 from backend.config import get_settings
 from backend.db import fetch_one
+from backend.hris_logic import decrypt_binary_blob, encrypt_binary_blob
 from backend.logging_config import logger
 
 
@@ -60,13 +61,24 @@ def s3_put_object(object_key: str, data: bytes, content_type: str) -> str:
     host, canonical_uri, full_url = _s3_host_and_url(
         settings.s3_bucket, settings.s3_region, settings.s3_endpoint_url, object_key
     )
-    canonical_headers = (
-        f"content-type:{content_type}\n"
-        f"host:{host}\n"
-        f"x-amz-content-sha256:{payload_hash}\n"
-        f"x-amz-date:{amz_date}\n"
-    )
-    signed_headers = "content-type;host;x-amz-content-sha256;x-amz-date"
+    use_aws_sse = not bool(settings.s3_endpoint_url.strip())
+    if use_aws_sse:
+        canonical_headers = (
+            f"content-type:{content_type}\n"
+            f"host:{host}\n"
+            f"x-amz-content-sha256:{payload_hash}\n"
+            f"x-amz-date:{amz_date}\n"
+            f"x-amz-server-side-encryption:AES256\n"
+        )
+        signed_headers = "content-type;host;x-amz-content-sha256;x-amz-date;x-amz-server-side-encryption"
+    else:
+        canonical_headers = (
+            f"content-type:{content_type}\n"
+            f"host:{host}\n"
+            f"x-amz-content-sha256:{payload_hash}\n"
+            f"x-amz-date:{amz_date}\n"
+        )
+        signed_headers = "content-type;host;x-amz-content-sha256;x-amz-date"
     canonical_request = f"PUT\n{canonical_uri}\n\n{canonical_headers}\n{signed_headers}\n{payload_hash}"
 
     credential_scope = f"{date_stamp}/{settings.s3_region}/s3/aws4_request"
@@ -82,16 +94,20 @@ def s3_put_object(object_key: str, data: bytes, content_type: str) -> str:
         f"SignedHeaders={signed_headers}, Signature={signature}"
     )
 
+    req_headers = {
+        "Content-Type": content_type,
+        "x-amz-content-sha256": payload_hash,
+        "x-amz-date": amz_date,
+        "Authorization": auth_header,
+    }
+    if use_aws_sse:
+        req_headers["x-amz-server-side-encryption"] = "AES256"
+
     with httpx.Client(timeout=30.0) as client:
         res = client.put(
             full_url,
             content=data,
-            headers={
-                "Content-Type": content_type,
-                "x-amz-content-sha256": payload_hash,
-                "x-amz-date": amz_date,
-                "Authorization": auth_header,
-            },
+            headers=req_headers,
         )
         res.raise_for_status()
     return object_key
@@ -154,9 +170,9 @@ def store_document_object(
         target = (uploads_dir / pathlib.Path(storage_key).name).resolve()
         if uploads_dir not in target.parents:
             raise ValueError("Invalid local storage key")
-        target.write_bytes(buffer)
+        target.write_bytes(encrypt_binary_blob(buffer))
     else:
-        content_b64 = base64.b64encode(buffer).decode("ascii")
+        content_b64 = base64.b64encode(encrypt_binary_blob(buffer)).decode("ascii")
 
     cursor.execute(
         """
@@ -208,11 +224,12 @@ def retrieve_document_object(document_id: int) -> dict[str, Any] | None:
         uploads_dir = pathlib.Path(get_settings().uploads_dir).resolve()
         target = (uploads_dir / pathlib.Path(row["storageKey"]).name).resolve()
         if uploads_dir in target.parents and target.exists():
-            return {**row, "buffer": target.read_bytes(), "presignedUrl": None}
+            return {**row, "buffer": decrypt_binary_blob(target.read_bytes()), "presignedUrl": None}
         return None
 
+    raw_bytes = base64.b64decode(row["contentBase64"]) if row.get("contentBase64") else b""
     return {
         **row,
-        "buffer": base64.b64decode(row["contentBase64"]) if row.get("contentBase64") else b"",
+        "buffer": decrypt_binary_blob(raw_bytes) if raw_bytes else b"",
         "presignedUrl": None,
     }
