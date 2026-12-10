@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel HR — Enterprise HRIS",
+  "description": "Enterprise Human Resource Information System with relational SQL persistence, analytics dashboard, onboarding, attendance, payroll, IT assets, appraisals, and ACID offboarding.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

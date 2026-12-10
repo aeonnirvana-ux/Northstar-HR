@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", system-ui, sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #eef2f7;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tactile Apple button press & input focus feel */
+  button:not(:disabled) {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 180ms ease,
+                border-color 180ms ease,
+                box-shadow 200ms ease,
+                opacity 180ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.975);
+  }
+
+  /* Sleek Apple-style translucent scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.28) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.25);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(71, 85, 105, 0.45);
+  }
+}
+
+/* ==========================================================================
+   Apple macOS Sequoia / iOS 18 Liquid Frosted Glass Surface System
+   ========================================================================== */
+.apple-canvas {
+  background-color: #edf1f7;
+  background-image:
+    radial-gradient(at 8% 6%, rgba(56, 189, 248, 0.16) 0px, transparent 42%),
+    radial-gradient(at 92% 10%, rgba(129, 140, 248, 0.14) 0px, transparent 40%),
+    radial-gradient(at 78% 88%, rgba(96, 165, 250, 0.12) 0px, transparent 44%),
+    radial-gradient(at 14% 82%, rgba(244, 114, 182, 0.08) 0px, transparent 40%);
+  background-attachment: fixed;
+}
+
+.apple-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 30px rgba(15, 23, 42, 0.055),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.apple-glass-elevated {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 20px 56px rgba(15, 23, 42, 0.10),
+    0 4px 14px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.apple-glass-sidebar {
+  background: rgba(248, 250, 253, 0.72);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  border-right: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.75);
+}
+
+.apple-glass-header {
+  background: rgba(248, 250, 253, 0.68);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Automatically elevate white cards across all 10 HRIS modules into cohesive Apple frostglass */
+.apple-workspace :where(section.bg-white, div.rounded-xl.bg-white, div.rounded-lg.bg-white):not(.offer-letter-printable):not([data-solid-surface="true"]) {
+  background-color: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border-color: rgba(255, 255, 255, 0.85);
+  border-radius: 1rem;
+  box-shadow:
+    0 8px 28px rgba(15, 23, 42, 0.045),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 220ms ease;
+}
+
+.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"]) {
+  border-radius: 0.75rem;
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(203, 213, 225, 0.75);
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+}
+
+.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus {
+  background-color: #ffffff;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);
+}
+
+.apple-workspace table thead {
+  background-color: rgba(241, 245, 249, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.apple-workspace table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.apple-workspace table tbody tr:hover {
+  background-color: rgba(241, 245, 249, 0.6);
+}
+
+/* Smooth Apple Shimmer for loading skeletons */
+@keyframes appleShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.apple-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.45) 25%,
+    rgba(241, 245, 249, 0.9) 50%,
+    rgba(226, 232, 240, 0.45) 75%
+  );
+  background-size: 200% 100%;
+  animation: appleShimmer 1.6s ease-in-out infinite;
+}
+
+/* Ambient slow floating aurora orbs for Login portal */
+@keyframes appleFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+.apple-orb-float {
+  animation: appleFloatSlow 12s ease-in-out infinite;
+}
+
+.apple-orb-float-delayed {
+  animation: appleFloatSlow 16s ease-in-out -5s infinite;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .offer-letter-printable,
+  .offer-letter-printable * {
+    visibility: visible;
+  }
+
+  .offer-letter-printable {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 24px 32px;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+}

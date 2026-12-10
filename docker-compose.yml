@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: northstar-hr-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ChangeMeRoot2026!}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-northstar_hr}
+      MYSQL_USER: ${MYSQL_USER:-northstar_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ChangeMeApp2026!}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - northstar_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-ChangeMeRoot2026!}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: northstar-hr-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      NODE_ENV: production
+      APP_BASE_URL: ${APP_BASE_URL:-https://northstarhr.com}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://northstarhr.com,https://www.northstarhr.com}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-northstar_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ChangeMeApp2026!}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-northstar_hr}
+      HRIS_ENCRYPTION_KEY: ${HRIS_ENCRYPTION_KEY:?Set 64-hex HRIS_ENCRYPTION_KEY in .env}
+      APP_SIGNING_SECRET: ${APP_SIGNING_SECRET:-}
+      PAYOUT_GATEWAY_PROVIDER: ${PAYOUT_GATEWAY_PROVIDER:-SANDBOX}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-CONSOLE}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-SQL_BLOB}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-4}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  northstar_mysql_data:
