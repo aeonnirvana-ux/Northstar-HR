@@ -499,8 +499,8 @@ export const SettingsGovernanceTab: React.FC<SettingsGovernanceTabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <SectionCard
-              title="Organization Branding & Indian Statutory Registration"
-              subtitle="Updates sidebar branding, Login screen, Offer Letter templates, and Payslip headers globally."
+              title="Organization Branding & US Federal / State Tax Registration"
+              subtitle="Updates sidebar branding, Login screen, Offer Letter templates, and Pay Stub headers globally."
             >
               <form onSubmit={handleSaveCompany} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1084,12 +1084,12 @@ export const SettingsGovernanceTab: React.FC<SettingsGovernanceTabProps> = ({
         </SectionCard>
       )}
 
-      {/* SUB-TAB B: LEAVE POLICIES & INDIAN STATUTORY RULES */}
+      {/* SUB-TAB B: LEAVE POLICIES & US FEDERAL / STATE PAYROLL RULES */}
       {subTab === 'policies' && (
         <div className="space-y-6">
           {loadingPolicy || !policy ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-              Loading Indian statutory payroll rules and leave policies...
+              Loading US federal/state payroll rules and leave policies...
             </div>
           ) : (
             <form onSubmit={handleSavePolicy} className="space-y-6">

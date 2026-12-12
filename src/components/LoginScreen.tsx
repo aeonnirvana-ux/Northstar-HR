@@ -256,7 +256,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
               Role-Based Workforce Portal
             </span>
             <h1 className="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.15]">
-              People operations, Indian statutory payroll, and encrypted records in one system.
+              People operations, US payroll &amp; tax compliance, and encrypted records in one system.
             </h1>
             <p className="mt-4 text-sm text-slate-300/85 leading-relaxed">
               Sign in with your organization account to access role-scoped modules, TOTP 2FA protection,
@@ -272,7 +272,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
           className="relative z-10 mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
         >
           {[
-            { title: 'AES-256-GCM', desc: 'Bank, PAN & UAN encrypted at rest' },
+            { title: 'AES-256-GCM', desc: 'Bank, SSN & EIN encrypted at rest' },
             { title: 'TOTP 2FA & RBAC', desc: 'Authenticator + 4-tier access guards' },
             { title: 'Audit Trail', desc: 'Immutable HR & payroll ledger' },
           ].map((feat) => (

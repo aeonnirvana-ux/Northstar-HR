@@ -176,7 +176,7 @@ export const BulkCsvImportModal: React.FC<BulkCsvImportModalProps> = ({
             <div className="text-xs text-slate-600">
               <p className="font-semibold text-slate-900">Step 1 — Use the standardized CSV template</p>
               <p className="mt-0.5 text-slate-500">
-                Includes employee code, DOB (DDMMYYYY), department, band L1–L6, manager email, base salary, IFSC &amp; PAN.
+                Includes employee code, DOB (MMDDYYYY), department, band L1–L6, manager email, work state, base salary, ABA Routing &amp; SSN.
               </p>
             </div>
             <button
@@ -221,7 +221,7 @@ export const BulkCsvImportModal: React.FC<BulkCsvImportModalProps> = ({
               {fileName ? `Loaded: ${fileName}` : 'Drag & drop your employee CSV here'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Rows are validated against existing emails, employee codes, IFSC, PAN, and DDMMYYYY dates before commit.
+              Rows are validated against existing emails, employee codes, ABA routing, SSN, and MMDDYYYY dates before commit.
             </p>
             <div className="mt-4 flex items-center justify-center gap-2">
               <button
@@ -246,7 +246,7 @@ export const BulkCsvImportModal: React.FC<BulkCsvImportModalProps> = ({
 
           {validating && (
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
-              Validating CSV rows against SQL constraints, departments, and Indian statutory formats...
+              Validating CSV rows against SQL constraints, departments, and US compliance formats...
             </div>
           )}
 
@@ -291,7 +291,7 @@ export const BulkCsvImportModal: React.FC<BulkCsvImportModalProps> = ({
                         <th className="px-3 py-2.5">Email</th>
                         <th className="px-3 py-2.5">Dept / Band</th>
                         <th className="px-3 py-2.5">Base Pay</th>
-                        <th className="px-3 py-2.5">Bank / IFSC / PAN</th>
+                        <th className="px-3 py-2.5">Bank / ABA / SSN</th>
                         <th className="px-3 py-2.5">Validation Findings</th>
                       </tr>
                     </thead>
