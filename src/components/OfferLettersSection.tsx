@@ -1,9 +1,9 @@
+import { FilterInput, PrimaryButton } from './GlassControls';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   FileText,
   Plus,
   Printer,
-  Search,
   Send,
   CheckCircle2,
   XCircle,
@@ -325,14 +325,11 @@ export function OfferLettersSection({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
         <div className="flex flex-1 flex-wrap items-center gap-3 min-w-[260px]">
           <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
+            <FilterInput
               aria-label="Search offer letters by offer ID, candidate, or role"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search offer ID, candidate, email, or role..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+              onValueChange={setSearch}
+              placeholder="Search offers"
             />
           </div>
 
@@ -351,14 +348,15 @@ export function OfferLettersSection({
           </select>
         </div>
 
-        <button
+        <PrimaryButton
           type="button"
           onClick={openNewOfferModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 transition-colors whitespace-nowrap"
+          icon={<Plus aria-hidden />}
+          iconPosition="start"
+          size="sm"
         >
-          <Plus className="h-4 w-4" />
           Generate Offer Letter
-        </button>
+        </PrimaryButton>
       </div>
 
       {/* Offer Letters Table */}

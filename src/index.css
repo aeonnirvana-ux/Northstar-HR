@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Match the app's light palette even when the device prefers dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", system-ui, sans-serif;
@@ -28,7 +31,7 @@
   }
 
   /* Tactile Apple button press & input focus feel */
-  button:not(:disabled) {
+  button:not(:disabled, [data-glass-host], [data-glass-host] *, [data-glass-popup] *) {
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
                 background-color 180ms ease,
                 border-color 180ms ease,
@@ -36,7 +39,7 @@
                 opacity 180ms ease;
   }
 
-  button:not(:disabled):active {
+  button:not(:disabled, [data-glass-host], [data-glass-host] *, [data-glass-popup] *):active {
     transform: scale(0.975);
   }
 
@@ -134,14 +137,14 @@
               background-color 220ms ease;
 }
 
-.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"]) {
+.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"], [data-glass-host] *) {
   border-radius: 0.75rem;
   background-color: rgba(255, 255, 255, 0.82);
   border-color: rgba(203, 213, 225, 0.75);
   transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
 }
 
-.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus {
+.apple-workspace :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="color"], [data-glass-host] *):focus {
   background-color: #ffffff;
   border-color: #0071e3;
   box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);

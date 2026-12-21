@@ -1,3 +1,5 @@
+import { GlassCard } from './liquid-glass/glass-card';
+import { GlassCounter } from './liquid-glass/glass-counter';
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -33,6 +35,8 @@ const FROSTED_TOOLTIP_STYLE: React.CSSProperties = {
   boxShadow: '0 12px 32px rgba(15, 23, 42, 0.10)',
   fontSize: '12px',
 };
+
+const MetricCard = motion.create(GlassCard);
 
 export function DashboardTab({
   currentUser,
@@ -111,12 +115,13 @@ export function DashboardTab({
       {/* KPI Summary Strip — Staggered Apple Frosted Glass Cards */}
       <section aria-label="Workforce key performance indicators">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <motion.div
+          <MetricCard
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28, delay: 0.02 }}
-            className="apple-glass rounded-2xl p-5 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08)]"
+            tint={0.72}
+            className="rounded-2xl p-5"
           >
             <p className="text-xs font-medium text-slate-500">Total Active Employees</p>
             <div className="mt-2.5 flex items-baseline justify-between">
@@ -124,7 +129,7 @@ export function DashboardTab({
                 data-testid="kpi-active-count"
                 className="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums"
               >
-                {loading || !kpis ? '—' : kpis.totalActive}
+                {loading || !kpis ? '—' : <GlassCounter value={kpis.totalActive} />}
               </p>
               {kpis && kpis.totalOnNotice > 0 && (
                 <span className="rounded-full bg-amber-500/12 px-2.5 py-0.5 text-[11px] text-amber-800 font-semibold tabular-nums">
@@ -133,14 +138,15 @@ export function DashboardTab({
               )}
             </div>
             <p className="mt-2.5 text-xs text-slate-500">Status active across all departments</p>
-          </motion.div>
+          </MetricCard>
 
-          <motion.div
+          <MetricCard
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28, delay: 0.06 }}
-            className="apple-glass rounded-2xl p-5 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08)]"
+            tint={0.72}
+            className="rounded-2xl p-5"
           >
             <p className="text-xs font-medium text-slate-500">Separated / Exited Employees</p>
             <div className="mt-2.5 flex items-baseline justify-between">
@@ -148,7 +154,7 @@ export function DashboardTab({
                 data-testid="kpi-exited-count"
                 className="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums"
               >
-                {loading || !kpis ? '—' : kpis.totalExited}
+                {loading || !kpis ? '—' : <GlassCounter value={kpis.totalExited} />}
               </p>
               {isHrAdmin && (
                 <button
@@ -162,14 +168,15 @@ export function DashboardTab({
               )}
             </div>
             <p className="mt-2.5 text-xs text-slate-500">Completed offboarding & asset revocation</p>
-          </motion.div>
+          </MetricCard>
 
-          <motion.div
+          <MetricCard
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28, delay: 0.1 }}
-            className="apple-glass rounded-2xl p-5 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08)]"
+            tint={0.72}
+            className="rounded-2xl p-5"
           >
             <p className="text-xs font-medium text-slate-500">Total Registered Profiles</p>
             <div className="mt-2.5 flex items-baseline justify-between">
@@ -177,7 +184,7 @@ export function DashboardTab({
                 data-testid="kpi-total-count"
                 className="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums"
               >
-                {loading || !kpis ? '—' : kpis.totalRegistered}
+                {loading || !kpis ? '—' : <GlassCounter value={kpis.totalRegistered} />}
               </p>
               {canViewDirectory && (
                 <button
@@ -191,14 +198,15 @@ export function DashboardTab({
               )}
             </div>
             <p className="mt-2.5 text-xs text-slate-500">Cumulative employee records in HRIS</p>
-          </motion.div>
+          </MetricCard>
 
-          <motion.div
+          <MetricCard
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28, delay: 0.14 }}
-            className="apple-glass rounded-2xl p-5 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08)]"
+            tint={0.72}
+            className="rounded-2xl p-5"
           >
             <p className="text-xs font-medium text-slate-500">Pending Document Verifications</p>
             <div className="mt-2.5 flex items-baseline justify-between">
@@ -208,7 +216,7 @@ export function DashboardTab({
                   kpis && kpis.pendingDocuments > 0 ? 'text-amber-700' : 'text-emerald-700'
                 }`}
               >
-                {loading || !kpis ? '—' : kpis.pendingDocuments}
+                {loading || !kpis ? '—' : <GlassCounter value={kpis.pendingDocuments} />}
               </p>
               {kpis && (
                 <span className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
@@ -217,7 +225,7 @@ export function DashboardTab({
               )}
             </div>
             <p className="mt-2.5 text-xs text-slate-500">Onboarding compliance items awaiting review</p>
-          </motion.div>
+          </MetricCard>
         </div>
       </section>
 

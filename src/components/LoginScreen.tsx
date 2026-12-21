@@ -1,3 +1,6 @@
+import { GlassCard } from './liquid-glass/glass-card';
+import { GlassInput } from './liquid-glass/glass-input';
+import { brandStyle, PrimaryButton } from './GlassControls';
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -31,6 +34,8 @@ interface LoginScreenProps {
 }
 
 type AuthViewMode = 'login' | 'forgot' | 'reset';
+
+const SignInCard = motion.create(GlassCard);
 
 const DEMO_ROLES: Array<{
   role: AuthRole;
@@ -203,7 +208,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
   const showDemoSwitcher = branding.demoLoginEnabled !== false;
 
   return (
-    <div className="relative min-h-screen apple-canvas overflow-hidden flex flex-col lg:flex-row">
+    <div className="relative min-h-screen apple-canvas overflow-hidden flex flex-col lg:flex-row" style={brandStyle(accent)}>
       {/* Subtle Ambient Apple Liquid Light Orbs */}
       <div
         aria-hidden="true"
@@ -291,11 +296,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
 
       {/* Right Floating Frosted Glass Sign-In / Password Reset Panel */}
       <div className="relative z-10 flex-1 flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-14">
-        <motion.div
+        <SignInCard
+          tint={0.79}
+          blur={8}
           initial={{ opacity: 0, y: 22, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 28, delay: 0.05 }}
-          className="w-full max-w-md mx-auto apple-glass-elevated rounded-3xl p-7 sm:p-9"
+          className="w-full max-w-md mx-auto rounded-3xl p-7 sm:p-9"
         >
           <div className="flex items-center gap-2.5 text-xs font-medium text-slate-500">
             <img
@@ -351,19 +358,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                 <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700">
                   Work Email
                 </label>
-                <div className="relative mt-1.5">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="login-email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@company.io"
-                    className="w-full rounded-xl border border-slate-200/90 bg-white/85 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 shadow-xs focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 transition-all"
-                    required
-                  />
-                </div>
+                <GlassInput
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  start={<Mail aria-hidden />}
+                  value={email}
+                  onValueChange={setEmail}
+                  placeholder="name@company.io"
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
+                />
               </div>
 
               <div>
@@ -384,27 +389,28 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                     Forgot password?
                   </button>
                 </div>
-                <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
-                    className="w-full rounded-xl border border-slate-200/90 bg-white/85 pl-10 pr-10 py-2.5 text-sm text-slate-900 shadow-xs focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 transition-all"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+                <GlassInput
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  clearable={false}
+                  start={<Lock aria-hidden />}
+                  end={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="rounded-full p-1.5 hover:bg-slate-100 focus-visible:ring-2"
+                    >
+                      {showPassword ? <EyeOff /> : <Eye />}
+                    </button>
+                  }
+                  value={password}
+                  onValueChange={setPassword}
+                  placeholder="Enter password"
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
+                />
               </div>
 
               {showTotpField ? (
@@ -412,19 +418,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                   <label htmlFor="login-totp" className="block text-xs font-semibold text-slate-700">
                     2FA Authenticator Code (6 digits)
                   </label>
-                  <div className="relative mt-1.5">
-                    <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-600" />
-                    <input
-                      id="login-totp"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={totpCode}
-                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      placeholder="123456"
-                      className="w-full rounded-xl border border-emerald-300 bg-white pl-10 pr-3.5 py-2.5 font-mono text-sm tracking-widest text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
-                    />
-                  </div>
+                  <GlassInput
+                    id="login-totp"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    start={<ShieldCheck className="text-emerald-600" aria-hidden />}
+                    value={totpCode}
+                    onValueChange={(value) => setTotpCode(value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    inputClassName="font-mono tracking-widest"
+                    className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
+                  />
                 </div>
               ) : (
                 <div className="flex items-center justify-between text-[11px] text-slate-400">
@@ -439,17 +444,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                 </div>
               )}
 
-              <motion.button
+              <PrimaryButton
                 type="submit"
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
                 disabled={submitting || demoLoadingRole !== null}
-                style={{ backgroundColor: accent }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,113,227,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-105 disabled:opacity-60"
+                size="lg"
+                className="w-full"
+                icon={<ArrowRight aria-hidden />}
               >
                 {submitting ? 'Authenticating...' : 'Sign In'}
-                <ArrowRight className="h-4 w-4" />
-              </motion.button>
+              </PrimaryButton>
             </form>
           )}
 
@@ -459,28 +462,27 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                 <label htmlFor="forgot-email" className="block text-xs font-semibold text-slate-700">
                   Work Email Address
                 </label>
-                <div className="relative mt-1.5">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="forgot-email"
-                    type="email"
-                    required
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="name@company.io"
-                    className="w-full rounded-xl border border-slate-200/90 bg-white/85 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
-                  />
-                </div>
+                <GlassInput
+                  id="forgot-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  start={<Mail aria-hidden />}
+                  value={resetEmail}
+                  onValueChange={setResetEmail}
+                  placeholder="name@company.io"
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
+                />
               </div>
-              <button
+              <PrimaryButton
                 type="submit"
                 disabled={submitting}
-                style={{ backgroundColor: accent }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-60"
+                size="lg"
+                className="w-full"
+                icon={<ArrowRight aria-hidden />}
               >
                 {submitting ? 'Sending Reset Code...' : 'Send Reset Code'}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              </PrimaryButton>
               <button
                 type="button"
                 onClick={() => {
@@ -501,56 +503,60 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
                 <label htmlFor="reset-token" className="block text-xs font-semibold text-slate-700">
                   Reset Token
                 </label>
-                <div className="relative mt-1.5">
-                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="reset-token"
-                    type="text"
-                    required
-                    value={resetToken}
-                    onChange={(e) => setResetToken(e.target.value)}
-                    placeholder="Paste reset token from email"
-                    className="w-full rounded-xl border border-slate-200/90 bg-white/85 pl-10 pr-3.5 py-2.5 font-mono text-xs text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
-                  />
-                </div>
+                <GlassInput
+                  id="reset-token"
+                  type="text"
+                  required
+                  start={<KeyRound aria-hidden />}
+                  value={resetToken}
+                  onValueChange={setResetToken}
+                  placeholder="Paste reset token from email"
+                  inputClassName="font-mono"
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
+                />
               </div>
               <div>
                 <label htmlFor="reset-new-pw" className="block text-xs font-semibold text-slate-700">
                   New Password
                 </label>
-                <input
+                <GlassInput
                   id="reset-new-pw"
                   type="password"
+                  autoComplete="new-password"
+                  clearable={false}
                   required
                   minLength={8}
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onValueChange={setNewPassword}
                   placeholder="Min 8 chars, upper, lower & number"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
                 />
               </div>
               <div>
                 <label htmlFor="reset-confirm-pw" className="block text-xs font-semibold text-slate-700">
                   Confirm New Password
                 </label>
-                <input
+                <GlassInput
                   id="reset-confirm-pw"
                   type="password"
+                  autoComplete="new-password"
+                  clearable={false}
                   required
                   minLength={8}
                   value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
+                  onValueChange={setConfirmNewPassword}
+                  className="mt-1.5 w-full focus-within:ring-2 focus-within:ring-blue-500"
                 />
               </div>
-              <button
+              <PrimaryButton
                 type="submit"
                 disabled={submitting}
-                style={{ backgroundColor: accent }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-60"
+                size="lg"
+                className="w-full"
+                icon={<ArrowRight aria-hidden />}
               >
                 {submitting ? 'Resetting Password...' : 'Reset Password'}
-              </button>
+              </PrimaryButton>
               <button
                 type="button"
                 onClick={() => {
@@ -612,7 +618,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ branding, onAuthentica
               </div>
             </div>
           )}
-        </motion.div>
+        </SignInCard>
       </div>
     </div>
   );

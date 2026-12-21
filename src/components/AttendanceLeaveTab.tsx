@@ -1,3 +1,5 @@
+import { ModuleTabs, PrimaryButton } from './GlassControls';
+import { GlassButton } from './liquid-glass/glass-button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, XCircle, Clock, CalendarPlus, Ban } from 'lucide-react';
 import { apiRequest, formatEnumLabel } from '../lib/api';
@@ -54,6 +56,7 @@ export function AttendanceLeaveTab({
   const [leaveType, setLeaveType] = useState<LeaveType>('PTO');
   const [leaveStart, setLeaveStart] = useState('2026-12-21');
   const [leaveEnd, setLeaveEnd] = useState('2026-12-22');
+  const [submittingLeave, setSubmittingLeave] = useState(false);
   const [leaveReason, setLeaveReason] = useState('');
 
   // Manager Decision Drawer
@@ -145,10 +148,12 @@ export function AttendanceLeaveTab({
 
   const handleSubmitLeave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingLeave) return;
     if (!leaveEmployeeId || !leaveReason.trim()) {
       onNotify('error', 'Incomplete leave request', 'Select an employee and enter a reason.');
       return;
     }
+    setSubmittingLeave(true);
     try {
       await apiRequest('/api/leaves/requests', {
         method: 'POST',
@@ -167,6 +172,8 @@ export function AttendanceLeaveTab({
       await loadData();
     } catch (err) {
       onNotify('error', 'Leave request rejected', err instanceof Error ? err.message : undefined);
+    } finally {
+      setSubmittingLeave(false);
     }
   };
 
@@ -228,75 +235,42 @@ export function AttendanceLeaveTab({
     <div className="space-y-5">
       {/* Sub-module Segmented Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
+        <ModuleTabs
           aria-label="Attendance and leave sections"
-          className="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'attendance'}
-            onClick={() => setSubTab('attendance')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'attendance'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Daily Attendance ({attendanceLogs.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'requests'}
-            onClick={() => setSubTab('requests')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'requests'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Leave Approval Queue ({pendingLeavesCount} pending)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'balances'}
-            onClick={() => setSubTab('balances')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'balances'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Leave Balance Ledger
-          </button>
-        </div>
+          value={subTab}
+          onValueChange={setSubTab}
+          options={[
+            { value: 'attendance', compact: 'Daily logs', label: `Daily Attendance (${attendanceLogs.length})` },
+            { value: 'requests', compact: `Requests (${pendingLeavesCount})`, label: `Leave Approval Queue (${pendingLeavesCount} pending)` },
+            { value: 'balances', compact: 'Balances', label: 'Leave Balance Ledger' },
+          ]}
+        />
 
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          <GlassButton
             type="button"
             onClick={() => {
               setAttEmployeeId(defaultTargetEmployeeId);
               setAttDrawerOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            icon={<Clock aria-hidden />}
+            iconPosition="start"
+            size="sm"
           >
-            <Clock className="h-3.5 w-3.5" />
             Log Check-In/Out
-          </button>
-          <button
+          </GlassButton>
+          <PrimaryButton
             type="button"
             onClick={() => {
               setLeaveEmployeeId(defaultTargetEmployeeId);
               setLeaveDrawerOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 whitespace-nowrap"
+            icon={<CalendarPlus aria-hidden />}
+            iconPosition="start"
+            size="sm"
           >
-            <CalendarPlus className="h-3.5 w-3.5" />
             New Leave Request
-          </button>
+          </PrimaryButton>
         </div>
       </div>
 
@@ -651,12 +625,11 @@ export function AttendanceLeaveTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
             >
               Save Log
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>
@@ -752,12 +725,13 @@ export function AttendanceLeaveTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+              disabled={submittingLeave}
+              size="sm"
             >
-              Submit Request
-            </button>
+              {submittingLeave ? 'Submitting...' : 'Submit Request'}
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>

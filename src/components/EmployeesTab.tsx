@@ -1,6 +1,7 @@
+import { FilterInput, FilterSelect, ModuleTabs, PrimaryButton } from './GlassControls';
+import { GlassButton } from './liquid-glass/glass-button';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   ArrowUpDown,
@@ -536,53 +537,29 @@ export function EmployeesTab({
     <div className="space-y-5">
       {/* Sub-Tab Switcher: Employee Directory | Offer Letters & Applicants */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
+        <ModuleTabs
           aria-label="Employees module views"
-          className="inline-flex rounded-lg border border-slate-200 bg-white p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'directory'}
-            onClick={() => setSubTab('directory')}
-            className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'directory'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            Employee Directory
-          </button>
-          {isHrAdmin && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subTab === 'offers'}
-              onClick={() => setSubTab('offers')}
-              className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                subTab === 'offers'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <FileSignature className="h-3.5 w-3.5" />
-              Offer Letters & Applicants
-            </button>
-          )}
-        </div>
+          value={subTab}
+          onValueChange={setSubTab}
+          options={[
+            { value: 'directory', compact: 'Directory', label: 'Employee Directory', icon: <Users /> },
+            ...(isHrAdmin
+              ? [{ value: 'offers' as const, compact: 'Offers & Applicants', label: 'Offer Letters & Applicants', icon: <FileSignature /> }]
+              : []),
+          ]}
+        />
 
         {isHrAdmin && subTab === 'directory' && (
-          <button
+          <GlassButton
             type="button"
             data-testid="open-bulk-csv-btn"
             onClick={() => setBulkModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+            icon={<FileSpreadsheet aria-hidden />}
+            iconPosition="start"
+            size="sm"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-blue-700" />
             + Bulk Import CSV
-          </button>
+          </GlassButton>
         )}
       </div>
 
@@ -602,53 +579,41 @@ export function EmployeesTab({
         <>
           {/* Filter & Search Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex flex-1 flex-wrap items-center gap-3 min-w-[260px]">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="search"
-                  aria-label="Search employees by code, name, email, or designation"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Search code, name, email, or role..."
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <select
-                aria-label="Filter by department"
+            <div className="grid w-full min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_13rem_11rem] xl:flex-1">
+              <FilterInput
+                size="lg"
+                aria-label="Search employees by code, name, email, or designation"
+                placeholder="Search employees"
+                value={search}
+                onValueChange={(value) => {
+                  setSearch(value);
+                  setPage(1);
+                }}
+              />
+              <FilterSelect
+                label="Filter by department"
+                allLabel="All Departments"
                 value={departmentId}
-                onChange={(e) => {
-                  setDepartmentId(e.target.value);
+                options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
+                onChange={(value) => {
+                  setDepartmentId(value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">All Departments</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Filter by employment status"
+              />
+              <FilterSelect
+                label="Filter by employment status"
+                allLabel="All Statuses"
                 value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
+                options={[
+                  { value: 'ACTIVE', label: 'Active' },
+                  { value: 'ON_NOTICE', label: 'On Notice' },
+                  { value: 'EXITED', label: 'Exited' },
+                ]}
+                onChange={(value) => {
+                  setStatusFilter(value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="ON_NOTICE">On Notice</option>
-                <option value="EXITED">Exited</option>
-              </select>
+              />
             </div>
 
             <div className="text-xs font-medium text-slate-500 tabular-nums whitespace-nowrap">
@@ -1193,7 +1158,7 @@ export function EmployeesTab({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={() => {
@@ -1204,17 +1169,17 @@ export function EmployeesTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+              size="sm"
             >
               {submitting
                 ? 'Saving...'
                 : editingEmployee
                 ? 'Save Changes'
                 : 'Register Employee & Sync Vault'}
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>
@@ -1296,13 +1261,14 @@ export function EmployeesTab({
               />
             </div>
             {docError && <p className="text-xs text-red-600">{docError}</p>}
-            <button
+            <PrimaryButton
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800"
+              icon={<Plus aria-hidden />}
+              iconPosition="start"
+              size="sm"
             >
-              <Plus className="h-3.5 w-3.5" />
               Upload Document Record
-            </button>
+            </PrimaryButton>
           </form>
 
           <div className="space-y-3">

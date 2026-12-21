@@ -1,3 +1,5 @@
+import { ModuleTabs, PrimaryButton } from './GlassControls';
+import { GlassButton } from './liquid-glass/glass-button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, RotateCcw } from 'lucide-react';
 import { apiRequest, formatCurrencyPrecise, formatEnumLabel } from '../lib/api';
@@ -201,62 +203,37 @@ export function AssetsRbacTab({
     <div className="space-y-5">
       {/* Sub-tabs & Action Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" className="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'hardware'}
-            onClick={() => setSubTab('hardware')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'hardware' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Hardware Assets ({assets.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'licenses'}
-            onClick={() => setSubTab('licenses')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              subTab === 'licenses' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            SaaS Licenses ({licenses.filter((l) => l.status === 'ACTIVE').length} active)
-          </button>
-          {isHrAdmin && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subTab === 'rbac'}
-              onClick={() => setSubTab('rbac')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                subTab === 'rbac' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              RBAC Access Matrix
-            </button>
-          )}
-        </div>
+        <ModuleTabs
+          aria-label="Assets and IT access views"
+          value={subTab}
+          onValueChange={setSubTab}
+          options={[
+            { value: 'hardware', compact: 'Hardware', label: `Hardware Assets (${assets.length})` },
+            { value: 'licenses', compact: 'Licenses', label: `SaaS Licenses (${licenses.filter((l) => l.status === 'ACTIVE').length} active)` },
+            ...(isHrAdmin ? [{ value: 'rbac' as const, compact: 'Access', label: 'RBAC Access Matrix' }] : []),
+          ]}
+        />
 
         {isHrAdmin && (
-          <div className="flex items-center gap-2">
-            <button
+          <div className="flex flex-wrap items-center gap-2">
+            <GlassButton
               type="button"
               onClick={() => setAssetDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              icon={<Plus aria-hidden />}
+              iconPosition="start"
+              size="sm"
             >
-              <Plus className="h-3.5 w-3.5" />
               Add Hardware
-            </button>
-            <button
+            </GlassButton>
+            <PrimaryButton
               type="button"
               onClick={() => setLicDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 whitespace-nowrap"
+              icon={<Plus aria-hidden />}
+              iconPosition="start"
+              size="sm"
             >
-              <Plus className="h-3.5 w-3.5" />
               Add SaaS Seat
-            </button>
+            </PrimaryButton>
           </div>
         )}
       </div>
@@ -598,12 +575,11 @@ export function AssetsRbacTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
             >
               Add Asset
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>
@@ -699,12 +675,11 @@ export function AssetsRbacTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
             >
               Add Seat
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>
