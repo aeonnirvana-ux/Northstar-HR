@@ -1,6 +1,8 @@
+import { FilterInput, ModuleTabs, PrimaryButton } from './GlassControls';
+import { GlassButton } from './liquid-glass/glass-button';
+import { Checkbox } from './liquid-glass/controls/Checkbox';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Search,
   GitFork,
   Users,
   ChevronDown,
@@ -311,57 +313,32 @@ export function LeadershipTab({
     <div className="space-y-6">
       {/* Top View Mode Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
+        <ModuleTabs
           aria-label="Leadership views"
-          className="inline-flex rounded-lg border border-slate-200 bg-white p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'matrix'}
-            onClick={() => setViewMode('matrix')}
-            className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              viewMode === 'matrix'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            Key People & Reporting Matrix
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'tree'}
-            onClick={() => setViewMode('tree')}
-            className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              viewMode === 'tree'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <GitFork className="h-3.5 w-3.5" />
-            Interactive Org Tree
-          </button>
-        </div>
+          value={viewMode}
+          onValueChange={setViewMode}
+          options={[
+            { value: 'matrix', compact: 'Reporting matrix', label: 'Key People & Reporting Matrix', icon: <Users /> },
+            { value: 'tree', compact: 'Org tree', label: 'Interactive Org Tree', icon: <GitFork /> },
+          ]}
+        />
 
         {viewMode === 'tree' && (
           <div className="inline-flex items-center gap-2">
-            <button
+            <GlassButton
               type="button"
               onClick={expandAll}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              size="sm"
             >
               Expand All
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
               onClick={collapseAll}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              size="sm"
             >
               Collapse All
-            </button>
+            </GlassButton>
           </div>
         )}
       </div>
@@ -524,14 +501,11 @@ export function LeadershipTab({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
               <div className="flex flex-1 flex-wrap items-center gap-3 min-w-[260px]">
                 <div className="relative flex-1 min-w-[220px] max-w-md">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="search"
+                  <FilterInput
                     aria-label="Search reporting matrix by employee, manager, reviewer, or department head"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search employee, manager, reviewer, or dept head..."
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                    onValueChange={setSearch}
+                    placeholder="Search reporting lines"
                   />
                 </div>
 
@@ -728,35 +702,26 @@ export function LeadershipTab({
                 Leadership Designations for {editingRow.employeeName}
               </p>
 
-              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isDeptHead}
-                  onChange={(e) => setIsDeptHead(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-700"
-                />
-                <span>Department Head ({editingRow.departmentName})</span>
-              </label>
+              <Checkbox
+                size="sm"
+                checked={isDeptHead}
+                onChange={setIsDeptHead}
+                label="Department Head ({editingRow.departmentName})"
+              />
 
-              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isManager}
-                  onChange={(e) => setIsManager(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-700"
-                />
-                <span>Reporting Manager</span>
-              </label>
+              <Checkbox
+                size="sm"
+                checked={isManager}
+                onChange={setIsManager}
+                label="Reporting Manager"
+              />
 
-              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isReviewer}
-                  onChange={(e) => setIsReviewer(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-700"
-                />
-                <span>Designated Performance Reviewer</span>
-              </label>
+              <Checkbox
+                size="sm"
+                checked={isReviewer}
+                onChange={setIsReviewer}
+                label="Designated Performance Reviewer"
+              />
             </div>
 
             <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
@@ -767,13 +732,13 @@ export function LeadershipTab({
               >
                 Cancel
               </button>
-              <button
+              <PrimaryButton
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                size="sm"
               >
                 {saving ? 'Updating...' : 'Save Hierarchy Mapping'}
-              </button>
+              </PrimaryButton>
             </div>
           </form>
         )}

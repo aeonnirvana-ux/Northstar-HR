@@ -1,3 +1,5 @@
+import { PrimaryButton } from './GlassControls';
+import { Checkbox } from './liquid-glass/controls/Checkbox';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -572,15 +574,12 @@ export const CompensationSetupModal: React.FC<CompensationSetupModalProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label className="inline-flex items-center gap-2 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={i9Verified}
-                  onChange={(e) => setI9Verified(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600"
-                />
-                <span>USCIS Form I-9 / E-Verify Employment Eligibility Verified</span>
-              </label>
+              <Checkbox
+                size="sm"
+                checked={i9Verified}
+                onChange={setI9Verified}
+                label="USCIS Form I-9 / E-Verify Employment Eligibility Verified"
+              />
 
               <button
                 type="button"
@@ -615,14 +614,14 @@ export const CompensationSetupModal: React.FC<CompensationSetupModalProps> = ({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              size="sm"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               Save US Compensation Profile
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </div>

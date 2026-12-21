@@ -1,9 +1,9 @@
+import { FilterInput, PrimaryButton } from './GlassControls';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Lock,
   LockOpen,
   FolderLock,
-  Search,
   Eye,
   Download,
   Upload,
@@ -558,14 +558,11 @@ export function DocumentVaultTab({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
             {isHrAdmin ? (
               <div className="relative flex-1 min-w-[240px] max-w-md">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="search"
+                <FilterInput
                   aria-label="Search vault folders by employee code, name, or department"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search employee code, name, or department..."
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                  onValueChange={setSearch}
+                  placeholder="Search vault folders"
                 />
               </div>
             ) : (
@@ -724,14 +721,15 @@ export function DocumentVaultTab({
                 >
                   Cancel
                 </button>
-                <button
+                <PrimaryButton
                   type="submit"
                   disabled={unlocking}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                  icon={<LockOpen aria-hidden />}
+                  iconPosition="start"
+                  size="sm"
                 >
-                  <LockOpen className="h-3.5 w-3.5" />
                   {unlocking ? 'Verifying...' : 'Unlock Folder'}
-                </button>
+                </PrimaryButton>
               </div>
             </form>
           </div>
@@ -812,14 +810,15 @@ export function DocumentVaultTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
               disabled={uploading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+              icon={<Upload aria-hidden />}
+              iconPosition="start"
+              size="sm"
             >
-              <Upload className="h-4 w-4" />
               {uploading ? 'Encrypting...' : 'Upload to Vault'}
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>

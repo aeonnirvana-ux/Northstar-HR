@@ -1,3 +1,5 @@
+import { PrimaryButton } from './GlassControls';
+import { Checkbox } from './liquid-glass/controls/Checkbox';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, Eye, Plus, Trash2 } from 'lucide-react';
 import { apiRequest, formatEnumLabel } from '../lib/api';
@@ -443,15 +445,12 @@ export function PerformanceTab({
             />
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={promotionRecommended}
-              onChange={(e) => setPromotionRecommended(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-blue-700"
-            />
-            Recommend employee for band promotion
-          </label>
+          <Checkbox
+            size="sm"
+            checked={promotionRecommended}
+            onChange={setPromotionRecommended}
+            label="Recommend employee for band promotion"
+          />
 
           {/* Linked KPIs */}
           <div className="space-y-2 border-t border-slate-200 pt-3">
@@ -531,12 +530,11 @@ export function PerformanceTab({
             >
               Cancel
             </button>
-            <button
+            <PrimaryButton
               type="submit"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
             >
               Save Appraisal
-            </button>
+            </PrimaryButton>
           </div>
         </form>
       </SlideDrawer>

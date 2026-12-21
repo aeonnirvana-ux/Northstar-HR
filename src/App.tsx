@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   LayoutDashboard,
@@ -27,19 +27,43 @@ import type {
   NavTabId,
   ToastMessage,
 } from './types/hris';
-import { ToastContainer } from './components/ui';
+import { brandStyle, PrimaryButton } from './components/GlassControls';
+import { toast } from './components/liquid-glass/glass-toast';
+import { GlassLayer } from './components/liquid-glass/glass-layer';
 import { LoginScreen } from './components/LoginScreen';
-import { DashboardTab } from './components/DashboardTab';
-import { EmployeesTab } from './components/EmployeesTab';
-import { AttendanceLeaveTab } from './components/AttendanceLeaveTab';
-import { PayrollTab } from './components/PayrollTab';
-import { AssetsRbacTab } from './components/AssetsRbacTab';
-import { PerformanceTab } from './components/PerformanceTab';
-import { OffboardingTab } from './components/OffboardingTab';
-import { LeadershipTab } from './components/LeadershipTab';
-import { DocumentVaultTab } from './components/DocumentVaultTab';
-import { SettingsGovernanceTab } from './components/SettingsGovernanceTab';
 import { AccountSecurityModal } from './components/AccountSecurityModal';
+import { TableSkeleton } from './components/ui';
+
+const DashboardTab = lazy(() =>
+  import('./components/DashboardTab').then((module) => ({ default: module.DashboardTab }))
+);
+const EmployeesTab = lazy(() =>
+  import('./components/EmployeesTab').then((module) => ({ default: module.EmployeesTab }))
+);
+const AttendanceLeaveTab = lazy(() =>
+  import('./components/AttendanceLeaveTab').then((module) => ({ default: module.AttendanceLeaveTab }))
+);
+const PayrollTab = lazy(() =>
+  import('./components/PayrollTab').then((module) => ({ default: module.PayrollTab }))
+);
+const AssetsRbacTab = lazy(() =>
+  import('./components/AssetsRbacTab').then((module) => ({ default: module.AssetsRbacTab }))
+);
+const PerformanceTab = lazy(() =>
+  import('./components/PerformanceTab').then((module) => ({ default: module.PerformanceTab }))
+);
+const OffboardingTab = lazy(() =>
+  import('./components/OffboardingTab').then((module) => ({ default: module.OffboardingTab }))
+);
+const LeadershipTab = lazy(() =>
+  import('./components/LeadershipTab').then((module) => ({ default: module.LeadershipTab }))
+);
+const DocumentVaultTab = lazy(() =>
+  import('./components/DocumentVaultTab').then((module) => ({ default: module.DocumentVaultTab }))
+);
+const SettingsGovernanceTab = lazy(() =>
+  import('./components/SettingsGovernanceTab').then((module) => ({ default: module.SettingsGovernanceTab }))
+);
 
 interface NavItem {
   id: NavTabId;
@@ -263,22 +287,13 @@ export default function App() {
     vault: 0,
     settings: 0,
   });
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const notify = useCallback(
     (type: ToastMessage['type'], title: string, description?: string) => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-1), { id, type, title, description }]);
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 3500);
+      toast[type](title, { description, duration: 3500 });
     },
     []
   );
-
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
 
   // Load public company branding on mount for Login screen
   const loadPublicBranding = useCallback(async () => {
@@ -344,6 +359,7 @@ export default function App() {
   // Global 401 handler
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      toast.dismiss();
       setAuthToken(null);
       setCurrentUser(null);
       setActiveTab('dashboard');
@@ -414,7 +430,7 @@ export default function App() {
 
   const handleAuthenticated = useCallback(
     ({ token, user }: { token: string; user: AuthUser }) => {
-      setToasts([]);
+      toast.dismiss();
       setAuthToken(token);
       setCurrentUser(user);
       setActiveTab('dashboard');
@@ -436,7 +452,7 @@ export default function App() {
     } catch {
       // Ignore logout network error; clear client session regardless
     } finally {
-      setToasts([]);
+      toast.dismiss();
       setAuthToken(null);
       setCurrentUser(null);
       setDepartments([]);
@@ -464,7 +480,6 @@ export default function App() {
           }}
           onAuthenticated={handleAuthenticated}
         />
-        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </>
     );
   }
@@ -489,7 +504,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen apple-canvas apple-workspace text-slate-900">
+    <div className="flex min-h-screen apple-canvas apple-workspace text-slate-900" style={brandStyle(accentColor)}>
       {/* Desktop Persistent Frosted macOS Left Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 apple-glass-sidebar z-40">
         <div className="flex h-16 items-center gap-3 px-5 border-b border-slate-200/60">
@@ -526,17 +541,21 @@ export default function App() {
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'text-white'
+                    ? 'text-(color:--brand-ink)'
                     : 'text-slate-600 hover:bg-slate-900/[0.045] hover:text-slate-900'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="apple-active-nav-pill"
+                    data-glass-host=""
+                    aria-hidden="true"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     style={{ backgroundColor: accentColor }}
                     className="absolute inset-0 rounded-xl shadow-[0_6px_18px_rgba(0,113,227,0.28),inset_0_1px_0_rgba(255,255,255,0.25)]"
-                  />
+                  >
+                    <GlassLayer material="tinted" swell={false} />
+                  </motion.span>
                 )}
                 <Icon className="relative z-10 h-4 w-4 shrink-0" />
                 <span className="relative z-10 truncate">{item.label}</span>
@@ -676,7 +695,7 @@ export default function App() {
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-xl p-2 text-slate-600 hover:bg-slate-900/5 lg:hidden"
+              className="shrink-0 rounded-xl p-2 text-slate-600 hover:bg-slate-900/5 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -687,7 +706,7 @@ export default function App() {
               transition={{ duration: 0.22, ease: 'easeOut' }}
               className="flex items-center gap-2 text-sm min-w-0"
             >
-              <span className="font-display font-semibold tracking-tight text-slate-900 whitespace-nowrap">
+              <span className="font-display font-semibold tracking-tight text-slate-900 truncate">
                 {currentNav.label}
               </span>
               <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
@@ -701,131 +720,130 @@ export default function App() {
 
           <div className="flex items-center gap-3 shrink-0">
             {currentNav.primaryCtaLabel && (
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+              <PrimaryButton
                 onClick={handleHeaderPrimaryAction}
-                style={{ backgroundColor: accentColor }}
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(0,113,227,0.28),inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-105 whitespace-nowrap shrink-0"
+                icon={<Plus aria-hidden />}
+                iconPosition="start"
+                className="max-sm:px-3! max-sm:text-xs!"
               >
-                <Plus className="h-3.5 w-3.5" />
                 {currentNav.primaryCtaLabel}
-              </motion.button>
+              </PrimaryButton>
             )}
           </div>
         </header>
 
         {/* Active Module Viewport with Fluid Apple Slide & Fade Transitions */}
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px] w-full mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 12, scale: 0.992 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.995 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }}
-            >
-          {activeTab === 'dashboard' && (
-            <DashboardTab
-              currentUser={currentUser}
-              refreshSignal={refreshSignal}
-              onNotify={notify}
-              onNavigate={handleGuardedNavigate}
-            />
-          )}
+          <Suspense fallback={<TableSkeleton />}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 12, scale: 0.992 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.995 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }}
+              >
+                {activeTab === 'dashboard' && (
+                  <DashboardTab
+                    currentUser={currentUser}
+                    refreshSignal={refreshSignal}
+                    onNotify={notify}
+                    onNavigate={handleGuardedNavigate}
+                  />
+                )}
 
-          {activeTab === 'employees' && (isHrAdmin || currentUser.role === 'REPORTING_MANAGER') && (
-            <EmployeesTab
-              currentUser={currentUser}
-              companySettings={companySettings}
-              departments={departments}
-              allEmployees={allEmployees}
-              openAddSignal={actionSignals.employees}
-              onDataChanged={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'employees' && (isHrAdmin || currentUser.role === 'REPORTING_MANAGER') && (
+                  <EmployeesTab
+                    currentUser={currentUser}
+                    companySettings={companySettings}
+                    departments={departments}
+                    allEmployees={allEmployees}
+                    openAddSignal={actionSignals.employees}
+                    onDataChanged={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'attendance' && (
-            <AttendanceLeaveTab
-              currentUser={currentUser}
-              allEmployees={allEmployees}
-              openActionSignal={actionSignals.attendance}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'attendance' && (
+                  <AttendanceLeaveTab
+                    currentUser={currentUser}
+                    allEmployees={allEmployees}
+                    openActionSignal={actionSignals.attendance}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'payroll' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
-            <PayrollTab
-              currentUser={currentUser}
-              companySettings={companySettings}
-              allEmployees={allEmployees}
-              openActionSignal={actionSignals.payroll}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'payroll' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
+                  <PayrollTab
+                    currentUser={currentUser}
+                    companySettings={companySettings}
+                    allEmployees={allEmployees}
+                    openActionSignal={actionSignals.payroll}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'assets' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
-            <AssetsRbacTab
-              currentUser={currentUser}
-              allEmployees={allEmployees}
-              openActionSignal={actionSignals.assets}
-              onDataChanged={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'assets' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
+                  <AssetsRbacTab
+                    currentUser={currentUser}
+                    allEmployees={allEmployees}
+                    openActionSignal={actionSignals.assets}
+                    onDataChanged={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'performance' && (
-            <PerformanceTab
-              currentUser={currentUser}
-              allEmployees={allEmployees}
-              openActionSignal={actionSignals.performance}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'performance' && (
+                  <PerformanceTab
+                    currentUser={currentUser}
+                    allEmployees={allEmployees}
+                    openActionSignal={actionSignals.performance}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'offboarding' && isHrAdmin && (
-            <OffboardingTab
-              allEmployees={allEmployees}
-              openActionSignal={actionSignals.offboarding}
-              onDataChanged={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'offboarding' && isHrAdmin && (
+                  <OffboardingTab
+                    allEmployees={allEmployees}
+                    openActionSignal={actionSignals.offboarding}
+                    onDataChanged={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'leadership' && (isHrAdmin || currentUser.role === 'REPORTING_MANAGER') && (
-            <LeadershipTab
-              currentUser={currentUser}
-              departments={departments}
-              refreshSignal={refreshSignal}
-              onDataChanged={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'leadership' && (isHrAdmin || currentUser.role === 'REPORTING_MANAGER') && (
+                  <LeadershipTab
+                    currentUser={currentUser}
+                    departments={departments}
+                    refreshSignal={refreshSignal}
+                    onDataChanged={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'vault' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
-            <DocumentVaultTab
-              currentUser={currentUser}
-              refreshSignal={refreshSignal}
-              onDataChanged={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
+                {activeTab === 'vault' && (isHrAdmin || currentUser.role === 'EMPLOYEE') && (
+                  <DocumentVaultTab
+                    currentUser={currentUser}
+                    refreshSignal={refreshSignal}
+                    onDataChanged={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
 
-          {activeTab === 'settings' && isHrAdmin && (
-            <SettingsGovernanceTab
-              currentUser={currentUser}
-              companySettings={companySettings}
-              departments={departments}
-              allEmployees={allEmployees}
-              onCompanySettingsUpdated={(updated) => setCompanySettings(updated)}
-              onDataCleared={handleGlobalDataChanged}
-              onNotify={notify}
-            />
-          )}
-            </motion.div>
-          </AnimatePresence>
+                {activeTab === 'settings' && isHrAdmin && (
+                  <SettingsGovernanceTab
+                    currentUser={currentUser}
+                    companySettings={companySettings}
+                    departments={departments}
+                    allEmployees={allEmployees}
+                    onCompanySettingsUpdated={(updated) => setCompanySettings(updated)}
+                    onDataCleared={handleGlobalDataChanged}
+                    onNotify={notify}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </Suspense>
         </main>
       </div>
 
@@ -838,8 +856,6 @@ export default function App() {
         }
         onNotify={notify}
       />
-
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

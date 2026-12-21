@@ -1,3 +1,6 @@
+import { ModuleTabs, PrimaryButton } from './GlassControls';
+import { GlassButton } from './liquid-glass/glass-button';
+import { Checkbox } from './liquid-glass/controls/Checkbox';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Play,
@@ -332,53 +335,43 @@ export const PayrollTab: React.FC<PayrollTabProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {isHrAdmin && (
-            <button
+            <PrimaryButton
               type="button"
               onClick={() => {
                 setEditingStructure(null);
                 setCompModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              icon={<Plus aria-hidden />}
+              iconPosition="start"
+              size="sm"
             >
-              <Plus className="h-3.5 w-3.5" />
               Configure US Salary
-            </button>
+            </PrimaryButton>
           )}
-          <button
+          <GlassButton
             type="button"
             onClick={() => setReimbDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            icon={<Plus aria-hidden />}
+            iconPosition="start"
+            size="sm"
           >
-            <Plus className="h-3.5 w-3.5" />
             Expense Claim
-          </button>
+          </GlassButton>
         </div>
       </div>
 
       {/* Sub-tab Switcher */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        {(
-          [
-            ['payslips', 'Pay Stubs & ACH Runs'],
-            ['structures', 'US Compensation & Banks'],
-            ['tax', 'Form W-4 & W-2 Tax Center'],
-            ['reimbursements', 'Expense Reimbursements'],
-          ] as Array<[SubTab, string]>
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSubTab(id)}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-              subTab === id
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs
+        aria-label="Payroll views"
+        value={subTab}
+        onValueChange={setSubTab}
+        options={[
+          { value: 'payslips', compact: 'Pay stubs', label: 'Pay Stubs & ACH Runs' },
+          { value: 'structures', compact: 'Banks & pay', label: 'US Compensation & Banks' },
+          { value: 'tax', compact: 'Taxes', label: 'Form W-4 & W-2 Tax Center' },
+          { value: 'reimbursements', compact: 'Claims', label: 'Expense Reimbursements' },
+        ]}
+      />
 
       {loading ? (
         <TableSkeleton rows={5} cols={6} />
@@ -738,15 +731,12 @@ export const PayrollTab: React.FC<PayrollTabProps> = ({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-slate-700">
-              <input
-                type="checkbox"
-                checked={w4Step2}
-                onChange={(e) => setW4Step2(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600"
-              />
-              <span>Step 2(c): Multiple Jobs or Spouse Works</span>
-            </label>
+            <Checkbox
+              size="sm"
+              checked={w4Step2}
+              onChange={setW4Step2}
+              label="Step 2(c): Multiple Jobs or Spouse Works"
+            />
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -782,14 +772,14 @@ export const PayrollTab: React.FC<PayrollTabProps> = ({
                 <FileDown className="h-3.5 w-3.5" />
                 Download Form W-2 PDF
               </button>
-              <button
+              <PrimaryButton
                 type="submit"
                 disabled={savingW4}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                size="sm"
               >
                 {savingW4 ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BadgeCheck className="h-3.5 w-3.5" />}
                 Save W-4
-              </button>
+              </PrimaryButton>
             </div>
           </form>
 
@@ -1004,13 +994,14 @@ export const PayrollTab: React.FC<PayrollTabProps> = ({
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
-          <button
+          <PrimaryButton
             type="submit"
             disabled={savingReimb}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            size="sm"
+            className="w-full"
           >
             {savingReimb ? 'Submitting...' : 'Submit USD Expense Claim'}
-          </button>
+          </PrimaryButton>
         </form>
       </SlideDrawer>
     </div>
